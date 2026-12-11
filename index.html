@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do you like our project?</title>
+<meta name="claude:search" content="A one-question poll page asking whether the visitor likes a Hopfield network student project, with Yes and No buttons. The No button runs away when you try to click it, so only Yes can be chosen. Black and white pixel style like a binarized image.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#fff);--soft:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Space Grotesk",system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;text-align:center;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.grid{width:min(220px,50vw);aspect-ratio:1;margin:0 auto 28px;display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.grid i{background:var(--ink);transition:background .35s}
+.grid i.w{background:var(--bg);outline:1px solid light-dark(#ddd,#222)}
+h1{font-size:clamp(32px,8vw,52px);line-height:1.05;margin:0 0 8px;font-weight:700}
+p{color:var(--soft);margin:0 0 32px}
+.row{display:flex;gap:16px;justify-content:center;min-height:56px}
+button{font:inherit;font-weight:700;font-size:18px;min-width:120px;min-height:52px;padding:0 24px;border:3px solid var(--ink);border-radius:0;cursor:pointer}
+#yes{background:var(--ink);color:var(--bg)}
+#no{background:var(--bg);color:var(--ink);transition:left .15s,top .15s}
+#no.free{position:fixed;z-index:2}
+button:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+#thanks{display:none;font-size:22px;font-weight:700;margin-top:24px}
+small{position:fixed;bottom:12px;left:0;right:0;color:var(--soft);font-size:13px}
+</style>
+<div class="grid" id="grid" aria-hidden="true"></div>
+<h1>Do you like our project?</h1>
+<p>Hopfield network · BIO-210 · team 40</p>
+<div class="row" id="row">
+  <button id="yes">Yes</button>
+  <button id="no">No</button>
+</div>
+<div id="thanks">Thank you! Pattern recalled ♥</div>
+<small>Olivia, Matilde &amp; Charlotte</small>
+<script>
+{
+  // a 10x10 heart, recalled pixel by pixel like a Hopfield network
+  const heart=["0000000000","0110001100","1111011110","1111111111","1111111111","0111111110","0011111100","0001111000","0000110000","0000000000"].join("");
+  const grid=document.getElementById("grid");
+  grid.innerHTML=[...heart].map(()=>`<i class="${Math.random()<.5?"w":""}"></i>`).join("");
+  const cells=[...grid.children];
+  const no=document.getElementById("no"),yes=document.getElementById("yes");
+  const move=()=>{
+    const r=no.getBoundingClientRect();
+    if(!no.classList.contains("free")){no.style.left=r.left+"px";no.style.top=r.top+"px";no.classList.add("free")}
+    const pad=12,w=innerWidth-r.width-pad*2,h=innerHeight-r.height-pad*2;
+    let x,y,tries=0;
+    do{x=pad+Math.random()*w;y=pad+Math.random()*h;tries++}
+    while(tries<20&&Math.hypot(x-r.left,y-r.top)<160);
+    no.style.left=x+"px";no.style.top=y+"px";
+  };
+  no.addEventListener("pointerenter",move);
+  no.addEventListener("pointerdown",e=>{e.preventDefault();move()});
+  no.addEventListener("touchstart",e=>{e.preventDefault();move()},{passive:false});
+  no.addEventListener("focus",move);
+  no.addEventListener("click",e=>{e.preventDefault();move()});
+  yes.addEventListener("click",()=>{
+    document.getElementById("row").style.display="none";
+    document.getElementById("thanks").style.display="block";
+    const order=cells.map((_,i)=>i).sort(()=>Math.random()-.5);
+    order.forEach((i,k)=>setTimeout(()=>cells[i].className=heart[i]==="1"?"":"w",k*25));
+  });
+}
+</script>
+</body>
+</html>
